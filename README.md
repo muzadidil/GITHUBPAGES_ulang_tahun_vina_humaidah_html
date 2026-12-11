@@ -1,21 +1,28 @@
-# Happy Birthday to My Wife, Vina Humaidah
+# Ulang Tahun Istriku Vina Humaidah
 
-A 3D pop-up birthday card on GitHub Pages. Guests open the card, draw or type a birthday
-message, and it is saved in Cloud Firestore so everyone who opens the card can read it.
+Kartu ulang tahun pop-up 3D di GitHub Pages. Tamu membuka kartu, menggambar atau mengetik
+ucapan, lalu ucapan itu tersimpan di Cloud Firestore dan bisa dibaca semua orang yang membuka kartu.
+Seluruh tampilan kartu berbahasa Indonesia.
 
-- Live: https://muzadidil.github.io/GITHUBPAGES_ulang_tahun_vina_humaidah_html/
-- Firebase project: `ulang-tahun-vina-humaidah` (account aemitra.id@gmail.com), Firestore in asia-southeast2.
+- Alamat: https://muzadidil.github.io/GITHUBPAGES_ulang_tahun_vina_humaidah_html/
+- Project Firebase: `ulang-tahun-vina-humaidah` (akun aemitra.id@gmail.com), Firestore di asia-southeast2 (Jakarta).
 
-## How it works
+## Cara kerja
 
-- `index.html` + `app.js`: the card (exported from an artifact; all text is English).
-- `firebase-shim.js`: gives the card the small database/user API it expects, backed by Firestore.
-  Each guest signs in anonymously (no password). Messages live in collection `notes`, one
-  document per guest (`items`: up to 6 notes, `name`: the name they typed, `at`, `v`).
-- `firestore.rules`: anyone can read; a guest can only create, change or delete their own document.
+- `index.html` + `app.js`: kartunya (diekspor dari artifact; semua teks sudah diterjemahkan ke bahasa Indonesia).
+- `firebase-shim.js`: memberi kartu API database/pengguna kecil yang dibutuhkannya, dengan Firestore di belakangnya.
+  Tiap tamu masuk secara anonim (tanpa password). Ucapan disimpan di koleksi `notes`, satu dokumen
+  per tamu (`items`: maksimal 6 ucapan, `name`: nama yang diketik tamu, `at`, `v`).
+- `firestore.rules`: semua orang boleh membaca; tamu hanya bisa membuat, mengubah, atau menghapus dokumennya sendiri.
 
-## Manage messages
+## Mengelola ucapan
 
-- Read or delete messages: https://console.firebase.google.com/project/ulang-tahun-vina-humaidah/firestore
-- Update rules: `npx firebase-tools deploy --only firestore`
-- The Firebase web config inside `firebase-shim.js` is public by design; the rules protect the data.
+- Baca atau hapus ucapan: https://console.firebase.google.com/project/ulang-tahun-vina-humaidah/firestore
+- Pasang ulang aturan: `npx firebase-tools deploy --only firestore`
+- Konfigurasi web Firebase di dalam `firebase-shim.js` memang publik; yang menjaga data adalah aturan di atas.
+
+## Mengubah tulisan di kartu
+
+Teks yang tergambar di kartu 3D (sampul, tiket, spanduk, lembar ucapan) ada di objek `Pn` di dalam `app.js`
+(cari `cover1:`). Hanya tulisan besar di dalam kartu (`headline1`, `headline2`) dan judul tiket (`ticket1`) yang
+mengecil otomatis bila terlalu panjang. Tulisan lainnya berukuran tetap, jadi usahakan panjangnya mirip yang sudah ada.

@@ -2,9 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Birthday messages. One document per guest: the document id is that guest's
-    // anonymous sign-in id, so a guest can only ever write their own messages.
-    // Everyone who opens the card can read all messages.
+    // Ucapan ulang tahun. Satu dokumen per tamu: id dokumen = id login anonim tamu itu,
+    // jadi tamu hanya bisa menulis ucapannya sendiri.
+    // Semua orang yang membuka kartu boleh membaca semua ucapan.
     match /notes/{uid} {
       allow read: if true;
       allow create, update: if request.auth != null

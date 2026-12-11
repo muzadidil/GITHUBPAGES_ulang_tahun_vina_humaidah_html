@@ -1,13 +1,14 @@
 /*
- * Birthday card for Vina Humaidah: connects the card's note storage to Cloud Firestore.
+ * Kartu ulang tahun Vina Humaidah: menyambungkan penyimpanan ucapan kartu ke Cloud Firestore.
  *
- * The card (app.js) was exported from a runtime that provides `window.claude` with a tiny
- * database and user API. This file provides the same API on top of Firebase, so every
- * message guests write on the card is saved in Firestore (collection "notes", one document
- * per guest) and shows up for everyone who opens the card.
+ * Kartu (app.js) diekspor dari runtime yang menyediakan `window.claude` berisi API database
+ * dan pengguna yang kecil. File ini menyediakan API yang sama di atas Firebase, sehingga
+ * setiap ucapan yang ditulis tamu tersimpan di Firestore (koleksi "notes", satu dokumen
+ * per tamu) dan tampil untuk semua orang yang membuka kartu.
  *
- * The values in FIREBASE_CONFIG are public identifiers, not secrets. What protects the data
- * is firestore.rules: anyone can read the messages, but each guest can only write their own.
+ * Nilai di FIREBASE_CONFIG adalah pengenal publik, bukan rahasia. Yang menjaga data adalah
+ * firestore.rules: semua orang boleh membaca ucapan, tetapi tiap tamu hanya bisa menulis
+ * ucapannya sendiri.
  */
 (function () {
   "use strict";
@@ -23,11 +24,11 @@
   var ASKED_KEY = "vina.card.asked.v1";
   var NAME_MAX = 40;
 
-  var names = new Map(); // guest id -> display name, learned from the notes themselves
+  var names = new Map(); // id tamu -> nama tampilan, dibaca dari ucapan itu sendiri
   var lsGet = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var lsSet = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
 
-  // ---- lazy start: load the SDK and sign the guest in anonymously -------------------------
+  // ---- mulai saat dibutuhkan: muat SDK lalu masukkan tamu secara anonim --------------------
   var ready = null;
   function start() {
     if (ready) return ready;
@@ -51,7 +52,7 @@
     return ready;
   }
 
-  // Firestore error codes look like "permission-denied"; the card expects "permission_denied".
+  // Kode galat Firestore berbentuk "permission-denied"; kartu mengharapkan "permission_denied".
   function fail(e) {
     var code = String((e && e.code) || "").replace(/^[a-z]+\//, "").replace(/-/g, "_");
     if (code === "resource_exhausted") code = "quota_exceeded";
@@ -61,7 +62,7 @@
   }
   var clean = function (o) { return JSON.parse(JSON.stringify(o)); };
 
-  // ---- db: just the three shapes the card uses -------------------------------------------
+  // ---- db: hanya tiga bentuk yang dipakai kartu ----------------------------------------------
   var db = {
     collection: function (name) {
       return {
@@ -91,7 +92,7 @@
       };
     },
     doc: function (path) {
-      if (path === "card/config") { // the runtime's per-card settings; not used here
+      if (path === "card/config") { // pengaturan per-kartu milik runtime asli; tidak dipakai di sini
         return {
           get: function () { return Promise.resolve({ exists: false, data: function () { return undefined; } }); },
           set: function () { return Promise.resolve(); },
@@ -118,7 +119,7 @@
     }
   };
 
-  // ---- user: every guest is an anonymous signer; nobody is an owner/editor in the page ----
+  // ---- user: setiap tamu adalah penulis anonim; di halaman ini tidak ada pemilik/editor ----
   var user = {
     id: function () { return start().then(function (c) { return c.uid; }); },
     can: function () { return Promise.resolve(true); },
@@ -135,11 +136,11 @@
     use: function (what) {
       if (what === "db") return start().then(function () { return db; });
       if (what === "user") return Promise.resolve(user);
-      return Promise.reject(new Error("unsupported: " + what));
+      return Promise.reject(new Error("tidak didukung: " + what));
     }
   };
 
-  // ---- ask for the guest's name once, right before they first sign ------------------------
+  // ---- tanyakan nama tamu satu kali, tepat sebelum pertama kali menulis ----------------------
   function askName() {
     return new Promise(function (done) {
       var wrap = document.createElement("div");
@@ -149,12 +150,12 @@
       wrap.style.cssText = "position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(6,5,12,.6)";
       wrap.innerHTML =
         '<section style="width:min(420px,100%);box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.7)">' +
-        '<h2 id="who-title" style="font:400 24px/1.1 var(--display);color:var(--gold);letter-spacing:.05em;margin:0 0 10px">Who is signing?</h2>' +
-        '<p style="margin:0 0 14px;color:var(--muted)">Your name appears when someone points at your note on the card.</p>' +
-        '<input id="who-name" maxlength="' + NAME_MAX + '" autocomplete="name" placeholder="Your name" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text">' +
+        '<h2 id="who-title" style="font:400 24px/1.1 var(--display);color:var(--gold);letter-spacing:.05em;margin:0 0 10px">Siapa yang menulis?</h2>' +
+        '<p style="margin:0 0 14px;color:var(--muted)">Nama Anda akan tampil saat seseorang menyentuh ucapan Anda di kartu.</p>' +
+        '<input id="who-name" maxlength="' + NAME_MAX + '" autocomplete="name" placeholder="Nama Anda" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text">' +
         '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">' +
-        '<button id="who-skip" class="sec" type="button">Stay anonymous</button>' +
-        '<button id="who-ok" class="cta" type="button" style="font-size:15px;padding:12px 22px 11px">Continue</button>' +
+        '<button id="who-skip" class="sec" type="button">Tanpa nama</button>' +
+        '<button id="who-ok" class="cta" type="button" style="font-size:15px;padding:12px 22px 11px">Lanjut</button>' +
         '</div></section>';
       document.body.appendChild(wrap);
       var input = wrap.querySelector("#who-name");
