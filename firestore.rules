@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Birthday messages. One document per guest: the document id is that guest's
+    // anonymous sign-in id, so a guest can only ever write their own messages.
+    // Everyone who opens the card can read all messages.
+    match /notes/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['v', 'items', 'at', 'name'])
+        && request.resource.data.v == 1
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 6
+        && request.resource.data.at is number
+        && (!('name' in request.resource.data)
+            || (request.resource.data.name is string && request.resource.data.name.size() <= 40));
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

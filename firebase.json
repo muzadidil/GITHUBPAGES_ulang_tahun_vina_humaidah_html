@@ -1,0 +1,5 @@
+{
+  "firestore": { "database": "(default)", "location": "asia-southeast2", "rules": "firestore.rules" },
+  "auth": { "providers": { "anonymous": true } },
+  "emulators": { "firestore": { "port": 8086 }, "auth": { "port": 9099 } }
+}
